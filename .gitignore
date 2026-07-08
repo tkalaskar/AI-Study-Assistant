@@ -1,0 +1,44 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Node / frontend builds
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+.vite/
+frontend/.vite/
+
+# Local vector stores, databases, and generated eval artifacts
+.chroma/
+*.db
+*.sqlite
+*.sqlite3
+mlflow.db
+mlruns/
+evals/runs/
+
+# Analytics build artifacts
+analytics/target/
+analytics/dbt_packages/
+analytics/logs/
+logs/
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/

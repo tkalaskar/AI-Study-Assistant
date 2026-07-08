@@ -1,0 +1,149 @@
+version: 2
+
+models:
+  - name: daily_usage_summary
+    description: >
+      Daily product and pipeline usage rollup across uploads, chat, retrieval,
+      LLM calls, and feedback.
+    columns:
+      - name: usage_date
+        description: Calendar date for the usage rollup.
+        tests:
+          - not_null
+          - unique
+      - name: documents_uploaded
+        description: Number of PDFs uploaded that day.
+      - name: pages_uploaded
+        description: Total PDF pages uploaded that day.
+      - name: chunks_created
+        description: Total chunks created from uploaded PDFs.
+      - name: active_documents
+        description: Number of documents with chat activity.
+      - name: conversations_started
+        description: Distinct chat conversations.
+      - name: user_questions
+        description: Count of user question messages.
+      - name: assistant_answers
+        description: Count of assistant answer messages.
+      - name: retrieval_events
+        description: Count of retrieved chunks logged.
+      - name: avg_top_similarity_score
+        description: Average similarity score for rank-1 retrieved chunks.
+      - name: avg_llm_latency_ms
+        description: Average LLM latency in milliseconds.
+      - name: feedback_positive_rate
+        description: Share of feedback rows with thumbs up.
+
+  - name: document_usage_summary
+    description: >
+      One row per uploaded document, combining document metadata with chat,
+      retrieval, latency, and feedback engagement metrics.
+    columns:
+      - name: document_id
+        description: Stable uploaded-document identifier.
+        tests:
+          - not_null
+          - unique
+      - name: filename
+        description: Uploaded PDF filename.
+        tests:
+          - not_null
+      - name: uploaded_at
+        description: Upload timestamp.
+      - name: page_count
+        description: Number of pages in the PDF.
+      - name: chunks_created
+        description: Number of chunks created for the document.
+      - name: conversations_started
+        description: Distinct conversations for the document.
+      - name: user_questions
+        description: User questions asked against this document.
+      - name: retrieval_events
+        description: Total retrieved chunks for this document.
+      - name: avg_similarity_score
+        description: Average similarity across retrieved chunks.
+      - name: avg_llm_latency_ms
+        description: Average LLM latency for questions about this document.
+      - name: feedback_positive_rate
+        description: Share of thumbs-up feedback for the document.
+
+  - name: retrieval_quality_summary
+    description: >
+      Daily document-level retrieval quality metrics, including missing retrievals,
+      low-similarity chunks, top-score quality, and context breadth.
+    columns:
+      - name: usage_date
+        description: Calendar date for retrieval quality rollup.
+        tests:
+          - not_null
+      - name: document_id
+        description: Document being queried.
+        tests:
+          - not_null
+      - name: user_question_conversations
+        description: Distinct conversations with a user question.
+      - name: retrieval_conversations
+        description: Distinct conversations with retrieval events.
+      - name: missing_retrieval_conversations
+        description: User-question conversations without retrieval events.
+      - name: retrieved_chunks
+        description: Total retrieved chunks.
+      - name: avg_chunks_per_query
+        description: Average chunks retrieved per user-question conversation.
+      - name: avg_top_similarity_score
+        description: Average rank-1 similarity score.
+      - name: low_similarity_chunks
+        description: Count of retrieved chunks below the 0.50 similarity threshold.
+
+  - name: feedback_summary
+    description: >
+      Daily document-level feedback summary for thumbs up/down and optional comments.
+    columns:
+      - name: feedback_date
+        description: Calendar date when feedback was submitted.
+        tests:
+          - not_null
+      - name: document_id
+        description: Document receiving feedback.
+        tests:
+          - not_null
+      - name: feedback_count
+        description: Total feedback rows.
+      - name: thumbs_up_count
+        description: Positive feedback count.
+      - name: thumbs_down_count
+        description: Negative feedback count.
+      - name: feedback_positive_rate
+        description: Share of positive feedback.
+      - name: comments_count
+        description: Feedback rows with comments.
+
+  - name: latency_summary
+    description: >
+      Daily LLM latency summary by provider and model.
+    columns:
+      - name: usage_date
+        description: Calendar date for LLM calls.
+        tests:
+          - not_null
+      - name: provider
+        description: LLM provider, defaulting to unknown when missing.
+        tests:
+          - not_null
+      - name: model_name
+        description: LLM model name.
+        tests:
+          - not_null
+      - name: llm_calls
+        description: Count of LLM calls.
+      - name: avg_latency_ms
+        description: Average LLM latency in milliseconds.
+      - name: p50_latency_ms
+        description: Median LLM latency in milliseconds.
+      - name: p95_latency_ms
+        description: 95th percentile LLM latency in milliseconds.
+      - name: slow_call_count
+        description: Count of calls above 10 seconds.
+      - name: impossible_latency_count
+        description: Count of calls below 0 ms or above 10 minutes.
+

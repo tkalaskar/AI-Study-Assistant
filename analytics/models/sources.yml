@@ -1,0 +1,126 @@
+version: 2
+
+sources:
+  - name: rag_app
+    description: PostgreSQL analytics event tables logged by the PDF RAG FastAPI backend.
+    schema: "{{ var('analytics_source_schema', 'public') }}"
+    tables:
+      - name: documents
+        description: One row per uploaded PDF document.
+        columns:
+          - name: document_id
+            tests:
+              - not_null
+              - unique
+          - name: filename
+            tests:
+              - not_null
+          - name: page_count
+            tests:
+              - not_null
+          - name: chunks_created
+            tests:
+              - not_null
+          - name: uploaded_at
+            tests:
+              - not_null
+
+      - name: chat_messages
+        description: Bounded, redacted chat event records for user questions and assistant answers.
+        columns:
+          - name: message_id
+            tests:
+              - not_null
+              - unique
+          - name: conversation_id
+            tests:
+              - not_null
+          - name: document_id
+            tests:
+              - not_null
+          - name: role
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ["user", "assistant"]
+          - name: content_hash
+            tests:
+              - not_null
+          - name: content_length
+            tests:
+              - not_null
+          - name: created_at
+            tests:
+              - not_null
+
+      - name: retrieval_events
+        description: Metadata-only retrieval events for chunks returned to the RAG prompt.
+        columns:
+          - name: retrieval_event_id
+            tests:
+              - not_null
+              - unique
+          - name: conversation_id
+            tests:
+              - not_null
+          - name: document_id
+            tests:
+              - not_null
+          - name: chunk_id
+            tests:
+              - not_null
+          - name: rank
+            tests:
+              - not_null
+          - name: page_number
+            tests:
+              - not_null
+          - name: similarity_score
+            tests:
+              - not_null
+          - name: created_at
+            tests:
+              - not_null
+
+      - name: llm_events
+        description: One row per LLM call with model and latency metadata.
+        columns:
+          - name: llm_event_id
+            tests:
+              - not_null
+              - unique
+          - name: conversation_id
+            tests:
+              - not_null
+          - name: document_id
+            tests:
+              - not_null
+          - name: model_name
+            tests:
+              - not_null
+          - name: latency_ms
+            tests:
+              - not_null
+          - name: created_at
+            tests:
+              - not_null
+
+      - name: user_feedback
+        description: Optional thumbs up/down feedback for assistant answers.
+        columns:
+          - name: feedback_id
+            tests:
+              - not_null
+              - unique
+          - name: document_id
+            tests:
+              - not_null
+          - name: rating
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ["up", "down"]
+          - name: created_at
+            tests:
+              - not_null
+
