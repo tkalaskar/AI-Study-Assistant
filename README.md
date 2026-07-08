@@ -495,16 +495,5 @@ Screenshots can be added here after the UI is finalised.
 └── .env.example             # Safe environment variable template
 ```
 
-## Why This Project Is Relevant
-
-This project is designed to be useful for Australian software engineering, data
-engineering, and ML engineering internship applications because it demonstrates:
-
-- full-stack product delivery with React and FastAPI
-- practical API validation and error handling
-- containerised deployment with persistent services
-- data modelling for analytics and evaluation
-- vector search and RAG fundamentals
-- privacy-aware logging decisions
-- testing across backend, frontend, and evaluation code
+ion code
 - honest engineering trade-offs and room for future iteration
